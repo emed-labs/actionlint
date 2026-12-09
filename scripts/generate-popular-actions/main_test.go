@@ -472,7 +472,7 @@ func TestDetectErrorBadRequest(t *testing.T) {
 		t.Fatal("exit status is not 1:", status)
 	}
 	out := stderr.String()
-	if !strings.Contains(out, "head request for https://raw.githubusercontent.com//v2/action.yml was not successful") {
+	if !strings.Contains(out, "head request for https://raw.githubusercontent.com/%00/v2/action.yml was not successful") {
 		t.Fatalf("stderr was unexpected: %q", out)
 	}
 }
