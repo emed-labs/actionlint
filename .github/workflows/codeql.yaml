@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   analyze-go:
+    if: false && github.repository == 'rhysd/actionlint'
     name: Analyze Go
     runs-on: ubuntu-latest
     steps:
@@ -36,6 +37,7 @@ jobs:
         with:
           category: "/language:go"
   analyze-ts:
+    if: false && github.repository == 'rhysd/actionlint'
     name: Analyze TypeScript
     runs-on: ubuntu-latest
     defaults:

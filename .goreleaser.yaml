@@ -54,6 +54,7 @@ archives:
 
 homebrew_casks:
   - name: actionlint
+    skip_upload: true
     directory: Casks
     binaries: [actionlint]
     manpages: [man/actionlint.1]

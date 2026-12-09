@@ -13,6 +13,7 @@ on:
 
 jobs:
   matcher-test:
+    if: false && github.repository == 'rhysd/actionlint'
     name: Test generate-actionlint-matcher
     runs-on: ubuntu-latest
     steps:

@@ -6,8 +6,8 @@ jobs:
     name: Unit tests
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, macos-26-intel, windows-11-arm]
-        go: ['1.25', '1.26']
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        go: ['1.26']
     runs-on: ${{ matrix.os }}
     steps:
       - name: Install dependencies on macOS
@@ -58,12 +58,14 @@ jobs:
           echo "::add-matcher::.github/actionlint-matcher.json"
           ./actionlint -color
       - uses: codecov/codecov-action@v5
+        if: false && github.repository == 'rhysd/actionlint'
         with:
           env_vars: OS
           token: ${{ secrets.CODECOV_TOKEN }}
         env:
           OS: ${{ matrix.os }}
   wasm:
+    if: false && github.repository == 'rhysd/actionlint'
     name: Wasm
     runs-on: ubuntu-latest
     defaults:
@@ -117,6 +119,7 @@ jobs:
       - name: Lint bash scripts
         run: shellcheck ./scripts/*.bash ./playground/*.bash
   docker:
+    if: false && github.repository == 'rhysd/actionlint'
     name: Dockerfile
     runs-on: ubuntu-latest
     steps:

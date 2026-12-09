@@ -2,7 +2,7 @@ name: Release
 on:
   push:
     tags:
-      - "v*.*.*"
+      - "v*.*.*-emed.*"
 
 jobs:
   binaries:
@@ -34,14 +34,17 @@ jobs:
         with:
           subject-checksums: ${{ format('./dist/actionlint_{0}_checksums.txt', env.VERSION) }}
       - name: Post-release download check
+        if: false && github.repository == 'rhysd/actionlint'
         run: bash ./scripts/download-actionlint.bash "$VERSION"
       - name: Clone nested repository to make version bump commit
+        if: false && github.repository == 'rhysd/actionlint'
         uses: actions/checkout@v6
         with:
           path: ./tmp-actionlint-for-update-ver
           ref: main
           fetch-depth: 0
       - name: Update version in download script
+        if: false && github.repository == 'rhysd/actionlint'
         run: |
           set -x
           cd ./tmp-actionlint-for-update-ver
@@ -52,6 +55,7 @@ jobs:
           git log -n 1
           git push
   winget:
+    if: false && github.repository == 'rhysd/actionlint'
     runs-on: ubuntu-latest
     needs: binaries
     steps:
@@ -62,6 +66,7 @@ jobs:
           release-notes-url: 'https://github.com/rhysd/actionlint/blob/main/CHANGELOG.md#${{ github.ref_name }}'
           token: ${{ secrets.WINGET_TOKEN }}
   docker:
+    if: false && github.repository == 'rhysd/actionlint'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

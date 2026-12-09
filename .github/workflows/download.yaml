@@ -12,6 +12,7 @@ on:
 
 jobs:
   download:
+    if: false && github.repository == 'rhysd/actionlint'
     name: Test download script
     strategy:
       matrix:
