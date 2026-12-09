@@ -9,7 +9,7 @@ func localUsesPath(spec string) (string, bool) {
 	if strings.HasPrefix(spec, "./") {
 		return spec, true
 	}
-	if strings.HasPrefix(spec, "$/") && len(spec) > 2 {
+	if strings.HasPrefix(spec, "$/") {
 		return "./" + spec[2:], true
 	}
 	return "", false

@@ -210,6 +210,40 @@ func TestLocalActionsFindMetadataWithSelfRepositoryReference(t *testing.T) {
 	if m != m2 {
 		t.Error("self-repository and local references should share cached metadata")
 	}
+
+	rootProj := &Project{filepath.Join("testdata", "action_metadata", "action-yml"), nil}
+	rootCache := NewLocalActionsCache(rootProj, nil)
+
+	mRoot, cached, err := rootCache.FindMetadata("$/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testCheckCachedFlag(t, false, cached)
+	testDiffActionMetadata(t, testGetWantedActionMetadata(), mRoot)
+	testCheckActionMetadataPath(t, "./action-yml", mRoot)
+
+	mRoot2, cached, err := rootCache.FindMetadata("./")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testCheckCachedFlag(t, true, cached)
+	if mRoot != mRoot2 {
+		t.Error("bare self-repository and local root references should share cached metadata")
+	}
+
+	r := NewRuleAction(NewLocalActionsCache(&Project{filepath.Join("testdata", "action_metadata", "composite"), nil}, nil))
+	step := &Step{
+		Exec: &ExecAction{
+			Uses:   &String{Value: "$/", Pos: &Pos{}},
+			Inputs: map[string]*Input{},
+		},
+	}
+	if err := r.VisitStep(step); err != nil {
+		t.Fatal(err)
+	}
+	if errs := r.Errs(); len(errs) != 0 {
+		t.Fatalf("unexpected errors for valid bare $/ action: %v", errs)
+	}
 }
 
 func TestLocalActionsFindConcurrently(t *testing.T) {
