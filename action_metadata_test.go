@@ -190,6 +190,28 @@ func TestLocalActionsFindMetadataOK(t *testing.T) {
 	}
 }
 
+func TestLocalActionsFindMetadataWithSelfRepositoryReference(t *testing.T) {
+	proj := &Project{filepath.Join("testdata", "action_metadata"), nil}
+	c := NewLocalActionsCache(proj, nil)
+
+	m, cached, err := c.FindMetadata("$/action-yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testCheckCachedFlag(t, false, cached)
+	testDiffActionMetadata(t, testGetWantedActionMetadata(), m)
+	testCheckActionMetadataPath(t, "./action-yml", m)
+
+	m2, cached, err := c.FindMetadata("./action-yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testCheckCachedFlag(t, true, cached)
+	if m != m2 {
+		t.Error("self-repository and local references should share cached metadata")
+	}
+}
+
 func TestLocalActionsFindConcurrently(t *testing.T) {
 	n := 10
 	proj := &Project{filepath.Join("testdata", "action_metadata"), nil}

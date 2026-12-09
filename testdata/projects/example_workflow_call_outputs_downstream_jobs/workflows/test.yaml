@@ -2,7 +2,7 @@ on: push
 
 jobs:
   get_build_info:
-    uses: ./.github/workflows/get-build-info.yaml
+    uses: $/.github/workflows/get-build-info.yaml
   downstream:
     needs: [get_build_info]
     runs-on: ubuntu-latest

@@ -357,22 +357,97 @@ var testReusableWorkflowWantedMetadata *ReusableWorkflowMetadata = &ReusableWork
 
 func TestReusableWorkflowCacheFindMetadataOK(t *testing.T) {
 	proj := &Project{filepath.Join("testdata", "reusable_workflow_metadata"), nil}
-	c := NewLocalReusableWorkflowCache(proj, "", nil)
 
-	m, err := c.FindMetadata("./ok.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if diff := cmp.Diff(m, testReusableWorkflowWantedMetadata); diff != "" {
-		t.Fatal(diff)
+	// Validate ./ cache population and lookup
+	{
+		c := NewLocalReusableWorkflowCache(proj, "", nil)
+
+		m1, err := c.FindMetadata("./ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := cmp.Diff(m1, testReusableWorkflowWantedMetadata); diff != "" {
+			t.Fatal(diff)
+		}
+
+		m2, err := c.FindMetadata("./ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m1 != m2 {
+			t.Error("local reference metadata is not cached")
+		}
 	}
 
-	m2, err := c.FindMetadata("./ok.yaml")
-	if err != nil {
-		t.Fatal(err)
+	// Validate $/ cache population and lookup
+	{
+		c := NewLocalReusableWorkflowCache(proj, "", nil)
+
+		m1, err := c.FindMetadata("$/ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := cmp.Diff(m1, testReusableWorkflowWantedMetadata); diff != "" {
+			t.Fatal(diff)
+		}
+
+		m2, err := c.FindMetadata("$/ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m1 != m2 {
+			t.Error("self-repository reference metadata is not cached")
+		}
 	}
-	if m != m2 {
-		t.Error("metadata is not cached")
+
+	// Validate ./ cache population with $/ lookup
+	{
+		c := NewLocalReusableWorkflowCache(proj, "", nil)
+
+		m1, err := c.FindMetadata("./ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := cmp.Diff(m1, testReusableWorkflowWantedMetadata); diff != "" {
+			t.Fatal(diff)
+		}
+
+		m2, err := c.FindMetadata("$/ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := cmp.Diff(m2, testReusableWorkflowWantedMetadata); diff != "" {
+			t.Fatal(diff)
+		}
+
+		if m1 != m2 {
+			t.Error("self-repository and local references should share cached metadata")
+		}
+	}
+
+	// Validate $/ cache population with ./ lookup
+	{
+		c := NewLocalReusableWorkflowCache(proj, "", nil)
+
+		m1, err := c.FindMetadata("$/ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := cmp.Diff(m1, testReusableWorkflowWantedMetadata); diff != "" {
+			t.Fatal(diff)
+		}
+
+		m2, err := c.FindMetadata("./ok.yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := cmp.Diff(m2, testReusableWorkflowWantedMetadata); diff != "" {
+			t.Fatal(diff)
+		}
+
+		if m1 != m2 {
+			t.Error("self-repository and local references should share cached metadata")
+		}
 	}
 }
 

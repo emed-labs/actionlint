@@ -4,7 +4,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: ./action
+      - uses: $/action
         with:
           name: rhysd
           message: hello

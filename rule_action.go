@@ -328,8 +328,8 @@ func (rule *RuleAction) VisitStep(n *Step) error {
 
 	spec := e.Uses.Value
 
-	if strings.HasPrefix(spec, "./") {
-		// Relative to repository root
+	if _, ok := localUsesPath(spec); ok {
+		// Action metadata can be resolved in the current project
 		rule.checkLocalAction(spec, e)
 		return nil
 	}

@@ -61,11 +61,11 @@ func (rule *RuleWorkflowCall) VisitJobPre(n *Job) error {
 		return nil
 	}
 
-	if strings.HasPrefix(u.Value, "./") {
+	if path, ok := localUsesPath(u.Value); ok {
 		// When the specification is invalid and it is local reusable workflow call, remember it caused
 		// an error by setting `nil` to cache. This can prevent redundant 'could not read workflow call'
 		// error.
-		rule.cache.writeCache(u.Value, nil)
+		rule.cache.writeCache(path, nil)
 	}
 
 	rule.Errorf(
@@ -145,13 +145,14 @@ func (rule *RuleWorkflowCall) checkWorkflowCallUsesLocal(call *WorkflowCall) {
 	rule.Debug("Validated reusable workflow %q", u.Value)
 }
 
-// Parse ./{path/{filename}
+// Parse ./{path}/{filename} or $/{path}/{filename}
 // https://docs.github.com/en/actions/learn-github-actions/reusing-workflows#calling-a-reusable-workflow
 func isWorkflowCallUsesLocalFormat(u string) bool {
-	if !strings.HasPrefix(u, "./") {
+	path, ok := localUsesPath(u)
+	if !ok {
 		return false
 	}
-	u = strings.TrimPrefix(u, "./")
+	u = strings.TrimPrefix(path, "./")
 
 	// Cannot container a ref
 	idx := strings.IndexRune(u, '@')
@@ -166,7 +167,7 @@ func isWorkflowCallUsesLocalFormat(u string) bool {
 // https://docs.github.com/en/actions/learn-github-actions/reusing-workflows#calling-a-reusable-workflow
 func isWorkflowCallUsesRepoFormat(u string) bool {
 	// Repo reference must start with owner
-	if strings.HasPrefix(u, ".") {
+	if _, ok := localUsesPath(u); ok || strings.HasPrefix(u, ".") {
 		return false
 	}
 
